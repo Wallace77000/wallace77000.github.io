@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boîte à outils TSSR</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--txt:#e6e6e6;--muted:#8b98a5;--acc:#4ea1ff;--code:#0b0f14;--bord:#2a3440;--ok:#3fb950}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6f8;--card:#fff;--txt:#1b1f24;--muted:#57606a;--acc:#0969da;--code:#f0f2f5;--bord:#d0d7de;--ok:#1a7f37}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--bg);padding:16px;border-bottom:1px solid var(--bord);z-index:2}
+h1{margin:0 0 10px;font-size:1.4rem}
+#q{width:100%;padding:12px 14px;font-size:1.05rem;border-radius:10px;border:2px solid var(--bord);background:var(--card);color:var(--txt)}
+#q:focus{outline:none;border-color:var(--acc)}
+#cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#cats button{border:1px solid var(--bord);background:var(--card);color:var(--txt);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.9rem}
+#cats button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:960px;margin:0 auto;padding:16px}
+#count{color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--bord);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:1.1rem;margin:0 0 4px}
+.tag{display:inline-block;font-size:.75rem;color:var(--muted);border:1px solid var(--bord);border-radius:6px;padding:0 6px;margin-right:4px}
+.card p{margin:8px 0}
+.code{position:relative;margin:8px 0}
+pre{background:var(--code);border:1px solid var(--bord);border-radius:8px;padding:12px 70px 12px 12px;overflow-x:auto;margin:0;font:14px/1.45 Consolas,Menlo,monospace;white-space:pre}
+.cp{position:absolute;top:6px;right:6px;border:1px solid var(--bord);background:var(--card);color:var(--txt);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:.8rem}
+.cp.done{color:var(--ok);border-color:var(--ok)}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧰 Boîte à outils TSSR</h1>
+  <input id="q" type="search" placeholder="Rechercher : dns, ip, compte bloqué, apache, vlan…" autocomplete="off" autofocus>
+  <div id="cats"></div>
+</header>
+<main>
+  <div id="count"></div>
+  <div id="list"></div>
+</main>
+<script src="data.js"></script>
+<script>
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let cat='Tout';
+const cats=['Tout',...new Set(FICHES.map(f=>f.cat))];
+const catsEl=document.getElementById('cats');
+cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{cat=c;render()};catsEl.appendChild(b)});
+FICHES.forEach(f=>f._s=norm([f.titre,f.cat,f.tags.join(' '),f.texte,f.code.join(' ')].join(' ')));
+function render(){
+  const words=norm(document.getElementById('q').value).split(/\s+/).filter(Boolean);
+  const res=FICHES.filter(f=>(cat==='Tout'||f.cat===cat)&&words.every(w=>f._s.includes(w)));
+  [...catsEl.children].forEach(b=>b.classList.toggle('on',b.textContent===cat));
+  document.getElementById('count').textContent=res.length+' fiche(s)';
+  document.getElementById('list').innerHTML=res.length?res.map(f=>`
+    <div class="card"><h2>${esc(f.titre)}</h2>
+    <span class="tag">${esc(f.cat)}</span>${f.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
+    <p>${esc(f.texte)}</p>
+    ${f.code.map(c=>`<div class="code"><pre>${esc(c)}</pre><button class="cp">Copier</button></div>`).join('')}
+    </div>`).join(''):'<div class="empty">Aucun résultat. Essaie un autre mot.</div>';
+}
+document.getElementById('list').addEventListener('click',e=>{
+  if(!e.target.classList.contains('cp'))return;
+  const t=e.target.previousElementSibling.textContent;
+  navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copié ✓';e.target.classList.add('done');setTimeout(()=>{e.target.textContent='Copier';e.target.classList.remove('done')},1500)});
+});
+document.getElementById('q').addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
