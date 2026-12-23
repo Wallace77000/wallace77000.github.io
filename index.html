@@ -22,7 +22,7 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--bord);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .card h2{font-size:1.1rem;margin:0 0 4px}
 .tag{display:inline-block;font-size:.75rem;color:var(--muted);border:1px solid var(--bord);border-radius:6px;padding:0 6px;margin-right:4px}
-.card p{margin:8px 0}
+.card p{margin:8px 0;white-space:pre-line}
 .code{position:relative;margin:8px 0}
 pre{background:var(--code);border:1px solid var(--bord);border-radius:8px;padding:12px 70px 12px 12px;overflow-x:auto;margin:0;font:14px/1.45 Consolas,Menlo,monospace;white-space:pre}
 .cp{position:absolute;top:6px;right:6px;border:1px solid var(--bord);background:var(--card);color:var(--txt);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:.8rem}
@@ -41,6 +41,12 @@ pre{background:var(--code);border:1px solid var(--bord);border-radius:8px;paddin
   <div id="list"></div>
 </main>
 <script src="data.js"></script>
+<script src="data/depannage.js"></script>
+<script src="data/windows.js"></script>
+<script src="data/linux.js"></script>
+<script src="data/cisco.js"></script>
+<script src="data/securite.js"></script>
+<script src="data/divers.js"></script>
 <script>
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
