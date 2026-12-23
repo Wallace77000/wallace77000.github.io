@@ -1,6 +1,6 @@
 FICHES.push(
 {
-  cat: "Réseau", titre: "Masques et sous-réseaux (antisèche)",
+  cat: "Réseau", titre: "Masques et sous-réseaux : tableau de référence",
   tags: ["cidr", "masque", "sous-réseau", "ipv4", "calcul"],
   texte: "/24 = 255.255.255.0 → 254 hôtes\n/25 = .128 → 126 hôtes\n/26 = .192 → 62 hôtes\n/27 = .224 → 30 hôtes\n/28 = .240 → 14 hôtes\n/30 = .252 → 2 hôtes (lien routeur-routeur)\nHôtes = 2^(bits hôte) − 2. Wildcard OSPF/ACL = 255.255.255.255 − masque.",
   code: []
